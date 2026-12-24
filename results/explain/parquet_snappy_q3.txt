@@ -1,0 +1,45 @@
+┌─────────────────────────────────────┐
+│┌───────────────────────────────────┐│
+││         HTTPFS HTTP Stats         ││
+││                                   ││
+││            in: 0 bytes            ││
+││            out: 0 bytes           ││
+││              #HEAD: 1             ││
+││              #GET: 0              ││
+││              #PUT: 0              ││
+││              #POST: 0             ││
+││             #DELETE: 0            ││
+││            #OPTIONS: 0            ││
+│└───────────────────────────────────┘│
+└─────────────────────────────────────┘
+╭─ Summary ───────────╮
+│ Total Time: 0.0200s │
+╰─────────────────────╯
+╭─ Order By ───────────────────────────────────╮
+│ Order By: city ASC                           │
+│ 10 rows                                  0µs │
+╰───────────────────────┬──────────────────────╯
+╭─ Projection ──────────┴──────────────────────╮
+│ Projections: city, avg_check                 │
+│ 10 rows                                  0µs │
+╰───────────────────────┬──────────────────────╯
+╭─ Hash Group By ───────┴──────────────────────╮
+│ Groups: #0                                   │
+│ Aggregates: sum(#1), count_star()            │
+│ 10 rows                               30.0ms │
+╰───────────────────────┒┎─────────────────────╯
+╭─ Projection ──────────┚┖─────────────────────╮
+│ Projections: city,                           │
+│              CAST(qty AS DOUBLE) * price     │
+│ 2,499,748 rows                        10.0ms │
+╰───────────────────────┒┎─────────────────────╯
+╭─ Table Scan ──────────┚┖─────────────────────╮
+│ Function: READ_PARQUET                       │
+│ Projections: city, qty, price                │
+│ Filters: year = 2025                         │
+│ Total Files Read: 1                          │
+│ Filename(s):                                 │
+│ s3://lake/clean/parquet_snappy/sales.parquet │
+│ Row Groups Scanned: 21 / 41                  │
+│ 2,499,748 rows                        70.0ms │
+╰──────────────────────────────────────────────╯

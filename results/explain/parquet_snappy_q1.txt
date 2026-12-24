@@ -1,0 +1,39 @@
+┌─────────────────────────────────────┐
+│┌───────────────────────────────────┐│
+││         HTTPFS HTTP Stats         ││
+││                                   ││
+││            in: 0 bytes            ││
+││            out: 0 bytes           ││
+││              #HEAD: 1             ││
+││              #GET: 0              ││
+││              #PUT: 0              ││
+││              #POST: 0             ││
+││             #DELETE: 0            ││
+││            #OPTIONS: 0            ││
+│└───────────────────────────────────┘│
+└─────────────────────────────────────┘
+╭─ Summary ───────────╮
+│ Total Time: 0.0106s │
+╰─────────────────────╯
+╭─ Projection ─────────────────────────────────╮
+│ Projections: revenue                         │
+│ 1 row                                    0µs │
+╰───────────────────────┬──────────────────────╯
+╭─ Ungrouped Aggregate ─┴──────────────────────╮
+│ Aggregates: sum(#0)                          │
+│ 1 row                                    0µs │
+╰───────────────────────┒┎─────────────────────╯
+╭─ Projection ──────────┚┖─────────────────────╮
+│ Projections: CAST(qty AS DOUBLE) * price     │
+│ 212,807 rows                             0µs │
+╰───────────────────────┒┎─────────────────────╯
+╭─ Table Scan ──────────┚┖─────────────────────╮
+│ Function: READ_PARQUET                       │
+│ Projections: qty, price                      │
+│ Filters: year = 2026, month = 3              │
+│ Total Files Read: 1                          │
+│ Filename(s):                                 │
+│ s3://lake/clean/parquet_snappy/sales.parquet │
+│ Row Groups Scanned: 3 / 41                   │
+│ 212,807 rows                          20.0ms │
+╰──────────────────────────────────────────────╯

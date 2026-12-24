@@ -1,0 +1,53 @@
+┌─────────────────────────────────────┐
+│┌───────────────────────────────────┐│
+││         HTTPFS HTTP Stats         ││
+││                                   ││
+││            in: 0 bytes            ││
+││            out: 0 bytes           ││
+││              #HEAD: 1             ││
+││              #GET: 0              ││
+││              #PUT: 0              ││
+││              #POST: 0             ││
+││             #DELETE: 0            ││
+││            #OPTIONS: 0            ││
+│└───────────────────────────────────┘│
+└─────────────────────────────────────┘
+╭─ Summary ───────────╮
+│ Total Time: 0.0269s │
+╰─────────────────────╯
+╭─ Top N ────────────────────────────────────╮
+│ Top: 10                                    │
+│ Order By: revenue DESC, product_id ASC     │
+│ 10 rows                                0µs │
+╰──────────────────────┬─────────────────────╯
+╭─ Projection ─────────┴─────────────────────╮
+│ Projections: product_id, revenue           │
+│ 2,000 rows                             0µs │
+╰──────────────────────┬─────────────────────╯
+╭─ Projection ─────────┴─────────────────────╮
+│ Projections: CAST(#0 AS INTEGER), #1       │
+│ 2,000 rows                             0µs │
+╰──────────────────────┬─────────────────────╯
+╭─ Perfect Hash Group By ────────────────────╮
+│ Groups: #0                                 │
+│ Aggregates: sum(#1)                        │
+│ 2,000 rows                          40.0ms │
+╰──────────────────────┒┎────────────────────╯
+╭─ Projection ─────────┚┖────────────────────╮
+│ Projections: product_id,                   │
+│              CAST(qty AS DOUBLE) * price   │
+│ 5,000,000 rows                      20.0ms │
+╰──────────────────────┒┎────────────────────╯
+╭─ Projection ─────────┚┖────────────────────╮
+│ Projections: CAST(#0 AS SMALLINT), #1, #2  │
+│ 5,000,000 rows                      10.0ms │
+╰──────────────────────┒┎────────────────────╯
+╭─ Table Scan ─────────┚┖────────────────────╮
+│ Function: READ_PARQUET                     │
+│ Projections: product_id, qty, price        │
+│ Total Files Read: 1                        │
+│ Filename(s):                               │
+│ s3://lake/clean/parquet_zstd/sales.parquet │
+│ Row Groups Scanned: 41 / 41                │
+│ 5,000,000 rows                     160.0ms │
+╰────────────────────────────────────────────╯

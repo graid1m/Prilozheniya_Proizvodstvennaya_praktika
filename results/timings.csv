@@ -1,0 +1,55 @@
+variant,slug,query,run,seconds
+CSV,csv,Q1,1,0.4472
+CSV,csv,Q1,2,0.4163
+CSV,csv,Q1,3,0.4318
+CSV,csv,Q2,1,0.3615
+CSV,csv,Q2,2,0.3566
+CSV,csv,Q2,3,0.3559
+CSV,csv,Q3,1,0.4543
+CSV,csv,Q3,2,0.4696
+CSV,csv,Q3,3,0.4469
+CSV + gzip,csv_gzip,Q1,1,1.8639
+CSV + gzip,csv_gzip,Q1,2,1.9147
+CSV + gzip,csv_gzip,Q1,3,1.854
+CSV + gzip,csv_gzip,Q2,1,1.8085
+CSV + gzip,csv_gzip,Q2,2,1.8011
+CSV + gzip,csv_gzip,Q2,3,1.7857
+CSV + gzip,csv_gzip,Q3,1,1.7915
+CSV + gzip,csv_gzip,Q3,2,1.8195
+CSV + gzip,csv_gzip,Q3,3,1.9308
+Parquet snappy,parquet_snappy,Q1,1,0.0102
+Parquet snappy,parquet_snappy,Q1,2,0.0093
+Parquet snappy,parquet_snappy,Q1,3,0.0099
+Parquet snappy,parquet_snappy,Q2,1,0.0252
+Parquet snappy,parquet_snappy,Q2,2,0.0225
+Parquet snappy,parquet_snappy,Q2,3,0.023
+Parquet snappy,parquet_snappy,Q3,1,0.0186
+Parquet snappy,parquet_snappy,Q3,2,0.0224
+Parquet snappy,parquet_snappy,Q3,3,0.0218
+Parquet zstd,parquet_zstd,Q1,1,0.0115
+Parquet zstd,parquet_zstd,Q1,2,0.0109
+Parquet zstd,parquet_zstd,Q1,3,0.0092
+Parquet zstd,parquet_zstd,Q2,1,0.0305
+Parquet zstd,parquet_zstd,Q2,2,0.0306
+Parquet zstd,parquet_zstd,Q2,3,0.0272
+Parquet zstd,parquet_zstd,Q3,1,0.0237
+Parquet zstd,parquet_zstd,Q3,2,0.0218
+Parquet zstd,parquet_zstd,Q3,3,0.022
+Parquet zstd + партиции по месяцам,parquet_zstd_monthly,Q1,1,0.0095
+Parquet zstd + партиции по месяцам,parquet_zstd_monthly,Q1,2,0.0096
+Parquet zstd + партиции по месяцам,parquet_zstd_monthly,Q1,3,0.0093
+Parquet zstd + партиции по месяцам,parquet_zstd_monthly,Q2,1,0.0338
+Parquet zstd + партиции по месяцам,parquet_zstd_monthly,Q2,2,0.0304
+Parquet zstd + партиции по месяцам,parquet_zstd_monthly,Q2,3,0.0321
+Parquet zstd + партиции по месяцам,parquet_zstd_monthly,Q3,1,0.0223
+Parquet zstd + партиции по месяцам,parquet_zstd_monthly,Q3,2,0.0221
+Parquet zstd + партиции по месяцам,parquet_zstd_monthly,Q3,3,0.0205
+Parquet zstd + партиции по дням,parquet_zstd_daily,Q1,1,0.1139
+Parquet zstd + партиции по дням,parquet_zstd_daily,Q1,2,0.139
+Parquet zstd + партиции по дням,parquet_zstd_daily,Q1,3,0.118
+Parquet zstd + партиции по дням,parquet_zstd_daily,Q2,1,0.2159
+Parquet zstd + партиции по дням,parquet_zstd_daily,Q2,2,0.1993
+Parquet zstd + партиции по дням,parquet_zstd_daily,Q2,3,0.2023
+Parquet zstd + партиции по дням,parquet_zstd_daily,Q3,1,0.1589
+Parquet zstd + партиции по дням,parquet_zstd_daily,Q3,2,0.1458
+Parquet zstd + партиции по дням,parquet_zstd_daily,Q3,3,0.1557
