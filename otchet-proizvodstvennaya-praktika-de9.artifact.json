@@ -1,0 +1,8 @@
+{
+  "output": "otchet-proizvodstvennaya-praktika-de9.docx",
+  "source": "otchet-proizvodstvennaya-praktika-de9.build.cjs",
+  "skill": "word",
+  "assets": ["de-9-data-lake/results/chart.png"],
+  "build": "multitool-node otchet-proizvodstvennaya-praktika-de9.build.cjs",
+  "verify": "multitool-node --skill word verify.cjs otchet-proizvodstvennaya-praktika-de9.docx"
+}
