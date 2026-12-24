@@ -31,8 +31,8 @@ const TNR = "Times New Roman";
 const ARIAL = "Arial";
 const COURIER = "Courier New";
 const BLACK = "000000";
-const SZ_BODY = 28;      // 14 пт
-const SZ_TABLE = 24;     // 12 пт
+const SZ_BODY = 24;      // 12 пт
+const SZ_TABLE = 22;     // 11 пт
 const SZ_CODE = 17;      // 8,5 пт
 const TEXT_WIDTH = 9638; // 11906 - 1701 - 567 twip (170 мм)
 const NO_INDENT = { firstLine: 0, left: 0 };
@@ -48,7 +48,7 @@ function body(text, o = {}) {
   return new Paragraph({
     alignment: o.align || AlignmentType.JUSTIFIED,
     indent: { firstLine: o.firstLine === undefined ? 709 : o.firstLine, left: 0 },
-    spacing: { line: 240, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+    spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
     keepNext: !!o.keepNext,
     children: [run(text, o)],
   });
@@ -223,8 +223,8 @@ push(
   titleLine("(ФГБОУ ВО «ВВГУ»)"),
   titleLine("Колледж информационных и креативных технологий"),
   titleGap(),
-  titleLine("ОТЧЕТ ПО", { size: 34, bold: true }),
-  titleLine("ПРОИЗВОДСТВЕННОЙ ПРАКТИКЕ", { size: 34, bold: true }),
+  titleLine("ОТЧЕТ ПО", { size: 36, bold: true, font: ARIAL }),
+  titleLine("ПРОИЗВОДСТВЕННОЙ ПРАКТИКЕ", { size: 36, bold: true, font: ARIAL }),
   titleGap(),
   titleLine("по профессиональному модулю"),
   titleLine("ПМ.11 Разработка, администрирование и защита баз данных"),
@@ -257,7 +257,7 @@ push(
     alignment: AlignmentType.CENTER, indent: NO_INDENT, pageBreakBefore: true,
     spacing: { line: 240, lineRule: LineRuleType.AUTO, after: 240 },
     keepNext: true,
-    children: [new TextRun({ text: "Содержание", font: ARIAL, size: 30, color: BLACK })],
+    children: [new TextRun({ text: "Содержание", font: ARIAL, size: 28, color: BLACK })],
   }),
   new TableOfContents("Содержание", { hyperlink: true, headingStyleRange: "1-2" }),
   new Paragraph({ spacing: { after: 0, line: 240 }, children: [] }),
@@ -358,8 +358,8 @@ push(h2("2.3 Обоснование выбора технологических 
 push(
   body("В качестве объектного хранилища выбрано MinIO [3] — S3-совместимое хранилище с открытым исходным кодом, которое легко разворачивается в Docker [9] и поддерживает обращение к файлам по HTTP. Для экспериментов это важно: DuckDB обращается к хранилищу так же, как к любому S3-бакету."),
   body("Формат Apache Parquet [1] является колоночным: значения одной колонки хранятся рядом и сжимаются общими для колонки методами (словарное кодирование, RLE, delta), а для каждой группы строк (row group) хранятся статистики min/max. Это позволяет читать только нужные колонки и пропускать группы строк, не попадающие в условие запроса."),
-  body("В качестве вычислительного движка используется встраиваемая СУБД DuckDB [2]: она выполняет запросы в векторном режиме непосредственно над файлами, а расширение httpfs [4] обеспечивает чтение и запись по протоколу S3. СУБД не требует отдельного сервера и установки, а весь запрос выполняется в один процесс."),
-  body("Генерация и обработка данных реализованы на языке Python [10] с применением библиотек numpy и pandas [5]; для передачи таблиц в Delta Lake использован PyArrow [6]. Дополнительное задание выполнено с помощью Delta Lake [7] и библиотеки deltalake [8], график результатов построен библиотекой matplotlib."),
+  body("В качестве вычислительного движка используется встраиваемая СУБД DuckDB [2]: она выполняет запросы в векторном режиме непосредственно над файлами, а расширение httpfs [5] обеспечивает чтение и запись по протоколу S3. СУБД не требует отдельного сервера и установки, а весь запрос выполняется в один процесс."),
+  body("Генерация и обработка данных реализованы на языке Python [6] с применением библиотек numpy и pandas [7]; для передачи таблиц в Delta Lake использован PyArrow [8]. Дополнительное задание выполнено с помощью Delta Lake [9] и библиотеки deltalake [10], график результатов построен библиотекой matplotlib."),
 );
 
 // ===== 3 =====
@@ -395,7 +395,7 @@ push(
 );
 push(h2("3.5 Организация запросов DuckDB к MinIO через httpfs"));
 push(
-  body("Соединение с хранилищем выполняет модуль duck_utils.py: DuckDB загружает расширение httpfs [4] и создаёт секрет типа s3 с ключами из .env, адресом localhost:9000, регионом us-east-1 и параметрами URL_STYLE path и USE_SSL false. После этого файлы в бакете доступны по адресам вида s3://lake/... напрямую, без копирования на диск."),
+  body("Соединение с хранилищем выполняет модуль duck_utils.py: DuckDB загружает расширение httpfs [5] и создаёт секрет типа s3 с ключами из .env, адресом localhost:9000, регионом us-east-1 и параметрами URL_STYLE path и USE_SSL false. После этого файлы в бакете доступны по адресам вида s3://lake/... напрямую, без копирования на диск."),
   body("Для каждого варианта хранения benchmark.py создаёт представление src, приводящее данные к единой логической схеме: для CSV добавляются вычисляемые колонки year, month, day; для одиночного Parquet они уже содержатся в файле; для Hive-партиций читаются из пути при параметре hive_partitioning = true. Благодаря этому три SQL-запроса (приложение Г) одинаковы для всех шести вариантов."),
   body("Запрос Q1 вычисляет выручку за март 2026 года:"),
   ...codeBlock("SELECT ROUND(SUM(qty * price), 2) AS revenue\nFROM src\nWHERE year = 2026 AND month = 3;"),
@@ -404,7 +404,7 @@ push(
 );
 push(h2("3.6 Реализация бонусного модуля Delta Lake"));
 push(
-  body("В качестве задания повышенной сложности clean-слой записан как таблица Delta Lake [7] библиотекой deltalake [8] в s3://lake/delta/sales_clean. Таблица создана из результата запроса DuckDB, преобразованного в таблицу Arrow [6]; запись 5 млн строк заняла 2,8 с, объём таблицы вместе с журналом транзакций составил около 101 МБ."),
+  body("В качестве задания повышенной сложности clean-слой записан как таблица Delta Lake [9] библиотекой deltalake [10] в s3://lake/delta/sales_clean. Таблица создана из результата запроса DuckDB, преобразованного в таблицу Arrow [8]; запись 5 млн строк заняла 2,8 с, объём таблицы вместе с журналом транзакций составил около 101 МБ."),
   body("Сценарий демонстрирует обновление части строк и «путешествие во времени». В версии 0 выручка по категории «книги» за 2025 год составляла 284 073 539,36 руб. Операция UPDATE с предикатом category = 'книги' AND year = 2025 увеличила цену этих строк на 10 %: изменено 208 802 строки, перезаписано 4 791 198 строк, операция заняла около 1,1 с. В версии 1 выручка по книгам за 2025 год равна 312 481 086,21 руб., что ровно в 1,1 раза больше исходной (таблица 5)."),
   tableBlock("Таблица 5 – Версии Delta-таблицы sales_clean", [
     ["Версия", "Операция", "Изменено строк", "Выручка по книгам за 2025 год, руб."],
@@ -517,13 +517,13 @@ const refs = [
   "Apache Parquet: официальная документация формата [Электронный ресурс]. – URL: https://parquet.apache.org/docs/ (дата обращения: 24.12.2026).",
   "DuckDB: официальная документация СУБД [Электронный ресурс]. – URL: https://duckdb.org/docs/ (дата обращения: 24.12.2026).",
   "MinIO: документация объектного хранилища [Электронный ресурс]. – URL: https://min.io/docs/minio/linux/index.html (дата обращения: 24.12.2026).",
+  "Docker Docs: официальная документация Docker [Электронный ресурс]. – URL: https://docs.docker.com/ (дата обращения: 24.12.2026).",
   "DuckDB httpfs Extension: документация расширения [Электронный ресурс]. – URL: https://duckdb.org/docs/stable/core_extensions/httpfs/overview (дата обращения: 24.12.2026).",
+  "Python: официальный сайт языка программирования [Электронный ресурс]. – URL: https://www.python.org/ (дата обращения: 24.12.2026).",
   "pandas: официальная документация библиотеки [Электронный ресурс]. – URL: https://pandas.pydata.org/docs/ (дата обращения: 24.12.2026).",
   "Apache Arrow: документация Python-библиотеки PyArrow [Электронный ресурс]. – URL: https://arrow.apache.org/docs/python/ (дата обращения: 24.12.2026).",
   "Delta Lake: официальная документация [Электронный ресурс]. – URL: https://docs.delta.io/ (дата обращения: 24.12.2026).",
   "delta-rs (deltalake): документация библиотеки [Электронный ресурс]. – URL: https://delta-io.github.io/delta-rs/ (дата обращения: 24.12.2026).",
-  "Docker Docs: официальная документация Docker [Электронный ресурс]. – URL: https://docs.docker.com/ (дата обращения: 24.12.2026).",
-  "Python: официальный сайт языка программирования [Электронный ресурс]. – URL: https://www.python.org/ (дата обращения: 24.12.2026).",
   "СК-СТО-ТР-04-1.005-2015. Требования к оформлению текстовой части выпускных квалификационных работ, курсовых работ (проектов), рефератов, контрольных работ, отчетов по практикам, лабораторным работам. Структура и правила оформления. – Владивосток: Изд-во ВГУЭС, 2015. – 45 с.",
   "Озеро данных на MinIO и Parquet (DE-9): репозиторий проекта [Электронный ресурс]. – URL: https://github.com/graid1m/Prilozheniya_Proizvodstvennaya_praktika (дата обращения: 24.12.2026).",
 ];
@@ -531,7 +531,7 @@ refs.forEach((r, i) => {
   push(new Paragraph({
     alignment: AlignmentType.JUSTIFIED,
     indent: { firstLine: 709, left: 0 },
-    spacing: { line: 240, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+    spacing: { line: 360, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
     children: [run((i + 1) + " " + r)],
   }));
 });
@@ -598,7 +598,7 @@ const doc = new Document({
     paragraphStyles: [
       {
         id: "Heading1", name: "heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
-        run: { font: ARIAL, size: 30, bold: false, italics: false, color: BLACK, language: { value: "ru-RU" } },
+        run: { font: ARIAL, size: 28, bold: false, italics: false, color: BLACK, language: { value: "ru-RU" } },
         paragraph: {
           alignment: AlignmentType.LEFT, indent: { firstLine: 709, left: 0 },
           spacing: { before: 0, after: 240, line: 240, lineRule: LineRuleType.AUTO },
