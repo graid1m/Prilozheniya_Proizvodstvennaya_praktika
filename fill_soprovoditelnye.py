@@ -19,6 +19,7 @@ from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.shared import Pt
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -54,21 +55,36 @@ DIARY = [
 
 ATTEST = [
     ("ПК 1.1. Собирать данные для анализа использования и функционирования информационной системы, участвовать в составлении отчета, принимать участие в разработке и реализации предложений по развитию информационной системы.",
-     "Анализ предметной области, сбор данных о продажах для аналитической обработки; участие в составлении отчёта по результатам практики.",
+     "Анализ предметной области, сбор данных о продажах; участие в составлении отчёта.",
      "отлично"),
     ("ПК 1.2. Взаимодействовать со специалистами смежного профиля при разработке методов, средств и технологий применения объектов профессиональной деятельности.",
-     "Проектирование архитектуры озера данных (MinIO, Parquet, DuckDB), обоснование выбора технологий и форматов хранения.",
+     "Проектирование архитектуры озера данных, обоснование выбора технологий хранения.",
      "отлично"),
-    ("ПК 1.3. Разрабатывать и оформлять техническую документацию на эксплуатацию информационной системы. ПК 1.4. Разрабатывать и оформлять техническую документацию на модификацию информационной системы. ПК 1.8. Разрабатывать инструкции по эксплуатации информационной системы.",
-     "Разработка README, инструкций по запуску и оформление отчёта по практике; подготовка приложений с листингами.",
+    ("ПК 1.3. Разрабатывать и оформлять техническую документацию на эксплуатацию информационной системы. ПК 1.8. Разрабатывать инструкции по эксплуатации информационной системы.",
+     "Разработка README, инструкций по запуску и оформление отчёта по практике.",
      "отлично"),
-    ("ПК 1.5. Производить модификацию отдельных модулей информационной системы в соответствии с рабочим заданием, планировать мероприятия по их тестированию. ПК 1.6. Разрабатывать тестовые наборы и тестовые сценарии для тестирования программного обеспечения. ПК 1.7. Проводить тестирование компонентов программного обеспечения.",
-     "Разработка модулей обработки данных, тестовых сценариев verify.py, проведение тестирования и замеров производительности Q1–Q3.",
+    ("ПК 1.5. Производить модификацию отдельных модулей информационной системы в соответствии с рабочим заданием, планировать мероприятия по их тестированию.",
+     "Разработка модулей convert.py, curated.py, benchmark.py; настройка MinIO.",
+     "отлично"),
+    ("ПК 1.6. Разрабатывать тестовые наборы и тестовые сценарии для тестирования программного обеспечения. ПК 1.7. Проводить тестирование компонентов программного обеспечения.",
+     "Разработка verify.py, тестирование слоёв данных и замеры Q1–Q3.",
      "отлично"),
 ]
 
 
-def set_cell_text(cell, text, align=None):
+def set_run_size(run, half_points):
+    rPr = run._r.find(qn("w:rPr"))
+    if rPr is None:
+        return
+    for tag in ("w:sz", "w:szCs"):
+        el = rPr.find(qn(tag))
+        if el is None:
+            el = OxmlElement(tag)
+            rPr.append(el)
+        el.set(qn("w:val"), str(half_points))
+
+
+def set_cell_text(cell, text, align=None, size_hp=None):
     """Пишет текст в первую пустую ячейку, наследуя шрифт из rPr абзаца."""
     p = cell.paragraphs[0]
     for r in list(p.runs):
@@ -78,6 +94,8 @@ def set_cell_text(cell, text, align=None):
     rpr = pPr.find(qn("w:rPr")) if pPr is not None else None
     if rpr is not None:
         run._r.insert(0, copy.deepcopy(rpr))
+    if size_hp is not None:
+        set_run_size(run, size_hp)
     if align is not None:
         p.alignment = align
 
@@ -119,6 +137,20 @@ def _set_tbl_width(tblPr, width):
         layout = OxmlElement("w:tblLayout")
         tblPr.append(layout)
     layout.set(qn("w:type"), "fixed")
+
+
+def set_cell_margins(tblPr, top, bottom, left, right):
+    mar = tblPr.find(qn("w:tblCellMar"))
+    if mar is None:
+        mar = OxmlElement("w:tblCellMar")
+        tblPr.append(mar)
+    for tag, val in (("w:top", top), ("w:left", left), ("w:bottom", bottom), ("w:right", right)):
+        el = mar.find(qn(tag))
+        if el is None:
+            el = OxmlElement(tag)
+            mar.append(el)
+        el.set(qn("w:w"), str(val))
+        el.set(qn("w:type"), "dxa")
 
 
 def fix_table_width(tbl, col_widths):
@@ -171,17 +203,40 @@ def main():
     # --- дневник практики (вложенная таблица) ---
     diary = doc.tables[5].rows[1].cells[0].tables[0]
     assert len(diary.rows) == 5, "таблица дневника изменилась"
+    for cell in diary.rows[0].cells:
+        for par in cell.paragraphs:
+            for r in par.runs:
+                set_run_size(r, 19)
     for i, (date, desc) in enumerate(DIARY, start=1):
-        set_cell_text(diary.rows[i].cells[0], date, WD_ALIGN_PARAGRAPH.CENTER)
-        set_cell_text(diary.rows[i].cells[1], desc, WD_ALIGN_PARAGRAPH.LEFT)
+        set_cell_text(diary.rows[i].cells[0], date, WD_ALIGN_PARAGRAPH.CENTER, size_hp=20)
+        set_cell_text(diary.rows[i].cells[1], desc, WD_ALIGN_PARAGRAPH.LEFT, size_hp=20)
+        for cell in diary.rows[i].cells:
+            for par in cell.paragraphs:
+                par.paragraph_format.space_before = Pt(0)
+                par.paragraph_format.space_after = Pt(0)
+                par.paragraph_format.line_spacing = 1.0
 
     # --- аттестационный лист (вложенная таблица) ---
     attest = doc.tables[7].rows[1].cells[0].tables[0]
-    assert len(attest.rows) == 5, "таблица аттестационного листа изменилась"
+    assert len(attest.rows) >= 2, "таблица аттестационного листа изменилась"
+    # в шаблоне 4 строки данных; копируем последнюю строку до нужного числа
+    while len(attest.rows) < len(ATTEST) + 1:
+        attest._tbl.append(copy.deepcopy(attest.rows[-1]._tr))
+    attest = doc.tables[7].rows[1].cells[0].tables[0]
+    # заголовок таблицы — 9,5 пт, чтобы не раздувал страницу
+    for cell in attest.rows[0].cells:
+        for par in cell.paragraphs:
+            for r in par.runs:
+                set_run_size(r, 19)
     for i, (code, works, quality) in enumerate(ATTEST, start=1):
-        set_cell_text(attest.rows[i].cells[0], code, WD_ALIGN_PARAGRAPH.LEFT)
-        set_cell_text(attest.rows[i].cells[1], works, WD_ALIGN_PARAGRAPH.LEFT)
-        set_cell_text(attest.rows[i].cells[2], quality, WD_ALIGN_PARAGRAPH.CENTER)
+        set_cell_text(attest.rows[i].cells[0], code, WD_ALIGN_PARAGRAPH.LEFT, size_hp=19)
+        set_cell_text(attest.rows[i].cells[1], works, WD_ALIGN_PARAGRAPH.LEFT, size_hp=19)
+        set_cell_text(attest.rows[i].cells[2], quality, WD_ALIGN_PARAGRAPH.CENTER, size_hp=19)
+        for cell in attest.rows[i].cells:
+            for par in cell.paragraphs:
+                par.paragraph_format.space_before = Pt(0)
+                par.paragraph_format.space_after = Pt(0)
+                par.paragraph_format.line_spacing = 1.0
 
     # --- даты задания ---
     for par in doc.paragraphs:
@@ -237,11 +292,44 @@ def main():
         collapse_wrapper_table(doc.tables[ti]._tbl)
     diary_tbl = doc.tables[5].rows[1].cells[0].tables[0]
     fix_table_width(diary_tbl._tbl, [1600, 4500, 1000, 2000])   # 9100 twip
+    set_cell_margins(diary_tbl._tbl.tblPr, 20, 20, 85, 85)
     attest_tbl = doc.tables[7].rows[1].cells[0].tables[0]
-    fix_table_width(attest_tbl._tbl, [2900, 3600, 2600])        # 9100 twip
+    fix_table_width(attest_tbl._tbl, [3600, 3200, 2300])        # 9100 twip
+    set_cell_margins(attest_tbl._tbl.tblPr, 20, 20, 85, 85)
     # Таблицы 4 и 6 чуть шире текста (9402) — приводим к 9355
     for ti in (4, 6):
         fix_table_width(doc.tables[ti]._tbl, [5665, 1701, 1989])
+
+    # --- каждый раздел (форма) начинается с новой страницы ---
+    section_heads = (
+        "НАПРАВЛЕНИЕ НА ПРОИЗВОДСТВЕННУЮ ПРАКТИКУ",
+        "ИНДИВИДУАЛЬНОЕ ЗАДАНИЕ ПО ПРАКТИКЕ",
+        "ДНЕВНИК ПРАКТИКИ",
+        "АТТЕСТАЦИОННЫЙ ЛИСТ",
+        "ОТЗЫВ",
+    )
+    for par in doc.paragraphs:
+        if par.text.strip().startswith(section_heads):
+            par.paragraph_format.page_break_before = True
+
+    # --- убираем лишние пустые абзацы-распорки шаблона ---
+    # Они были нужны, пока таблицы пустые; с заполненными таблицами выталкивают
+    # подписи и «М.П.» на следующую страницу. Индексы — по списку doc.paragraphs
+    # исходного шаблона (проверено по структуре документа).
+    paras = list(doc.paragraphs)
+    delete_idx = (
+        list(range(88, 96))                 # после подписи инд. задания до «ДНЕВНИК ПРАКТИКИ»
+        + list(range(106, 109))             # после подписи дневника до «М.П.»
+        + [116, 117, 118, 119, 121, 124, 125, 127, 129, 130, 131, 132]  # аттестационный лист
+    )
+    for i in sorted(delete_idx, reverse=True):
+        par = paras[i]
+        if par.text.strip() == "":
+            el = par._p
+            el.getparent().remove(el)
+    # небольшие отступы вместо удалённых пустых строк в аттестационном листе
+    for i, before_pt in ((120, 12), (122, 6), (126, 9), (128, 6)):
+        paras[i].paragraph_format.space_before = Pt(before_pt)
 
     doc.save(str(DST))
     print("исправлено вхождений 09.07.02:", fixed)
